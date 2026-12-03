@@ -3,180 +3,162 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#09090b">
+<meta name="theme-color" content="#07070b">
 <title>NPC Offset Updater</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#09090b;--p1:rgba(255,255,255,.04);--p2:rgba(255,255,255,.065);--edge:rgba(255,255,255,.09);--tx:#f4f4f6;--mute:#8e8e99;--red:#ff3b30;--red2:#ff6a3d;--redbg:rgba(255,59,48,.13);--rg:linear-gradient(135deg,#ff3b30,#ff6a3d);--old:#ff9a8f;--new:#34d399;--newbg:rgba(52,211,153,.12);--warn:#fbbf24;--warnbg:rgba(251,191,36,.12);--disp:'Space Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,'SF Mono',Consolas,monospace}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--mono);font-size:14px;line-height:1.55;min-height:100vh}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(70% 38% at 50% -6%,rgba(255,59,48,.2),transparent 70%),radial-gradient(40% 30% at 100% 60%,rgba(255,106,61,.06),transparent 70%)}
-.app{max-width:820px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 16px 90px}
-:focus-visible{outline:3px solid var(--red2);outline-offset:3px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.brand{display:flex;align-items:center;gap:11px;font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.02em}
-.brand i{width:13px;height:13px;background:var(--rg);transform:rotate(45deg);border-radius:3px;box-shadow:0 0 14px rgba(255,59,48,.7)}
-.brand span{color:var(--mute);font-weight:500}
-.ver{border:1px solid var(--edge);border-radius:999px;padding:5px 14px;font-size:12px;color:var(--mute)}
-.hero{padding:46px 0 38px}
-.morph{font-family:var(--mono);font-weight:700;font-size:clamp(28px,8.4vw,58px);letter-spacing:-.04em;line-height:1.1;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px}
-.morph .o{color:var(--old);opacity:.75;text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:rgba(255,154,143,.5)}
-.morph .a{color:var(--red);font-weight:500}
-.morph .n{color:var(--new);text-shadow:0 0 28px rgba(52,211,153,.4)}
-h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,7vw,40px);letter-spacing:-.03em;line-height:1.1;margin:22px 0 10px}
-.lead{margin:0;max-width:56ch;color:var(--mute)}
-.fmts{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
-.fmts b{font-weight:500;font-size:12px;border:1px solid var(--edge);border-radius:8px;padding:2px 10px;color:#c9c9d1}
-.panel{background:var(--p1);border:1px solid var(--edge);border-radius:28px;padding:22px;margin-bottom:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 24px 60px -34px #000}
-.ph{display:flex;align-items:center;gap:14px;margin-bottom:18px}
-.ico{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;flex:none;background:var(--redbg);border:1px solid rgba(255,59,48,.3)}
-.ico svg,.cico svg{width:22px;height:22px;stroke:var(--red2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ph h2{margin:0;font-family:var(--disp);font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
-.ph p{margin:0;font-size:12.5px;color:var(--mute)}
-.status{display:flex;align-items:center;gap:12px;background:var(--p2);border-radius:16px;padding:13px 16px;margin-bottom:16px;font-size:13px;color:var(--mute)}
-.status b{width:10px;height:10px;border-radius:50%;background:#4a4a54;flex:none}
-.status.ok{background:var(--newbg);color:var(--new)}.status.ok b{background:var(--new);box-shadow:0 0 0 4px rgba(52,211,153,.2)}
-.pair{display:grid;grid-template-columns:1fr;gap:14px}
-@media(min-width:660px){.pair{grid-template-columns:1fr 1fr}}
-.lbl{font-family:var(--disp);font-size:14px;font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px}
-.lbl::before{content:"";width:9px;height:9px;border-radius:3px}
-.lbl.o::before{background:var(--old)}.lbl.n::before{background:var(--new)}
-.card{display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;background:var(--p1);border:1.5px dashed rgba(255,255,255,.18);border-radius:22px;padding:22px 16px 16px;margin:0;transition:border-color .2s,background .2s,box-shadow .2s}
-.card:hover{border-color:rgba(255,255,255,.4)}
-.card.drag{border-color:var(--red2);background:var(--redbg);box-shadow:0 0 0 4px rgba(255,59,48,.15)}
-.cico{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin-bottom:10px;background:var(--p2)}
-.cico svg{stroke:var(--tx)}
-.card.o .cico svg{stroke:var(--old)}.card.n .cico svg{stroke:var(--new)}
-.card.loaded{border-style:solid;background:var(--p2)}
-.card.o.loaded{border-color:var(--old);box-shadow:0 0 30px -12px var(--old)}
-.card.n.loaded{border-color:var(--new);box-shadow:0 0 30px -12px var(--new)}
-.card.t.loaded{border-color:var(--red2);box-shadow:0 0 30px -12px var(--red)}
-.card.error{border:1.5px solid var(--red);background:var(--redbg)}
-.fname{font-family:var(--disp);font-size:16px;font-weight:600;word-break:break-all;min-height:46px;display:flex;align-items:center;justify-content:center}
-.fmeta{font-size:12px;color:var(--mute);margin:2px 0 14px}
-.card.saved .fmeta{color:var(--new)}
-.card.error .fmeta{color:var(--red)}
-.row{display:flex;gap:8px;width:100%;margin-top:auto}
-.loadbtn{flex:1;text-align:center;background:var(--tx);color:#0a0a0c;border-radius:14px;padding:12px 0;font-weight:700}
-.xbtn{width:50px;padding:0;border:1px solid var(--edge);background:var(--p1);color:var(--tx);border-radius:14px;font-size:15px}
-.xbtn:hover{background:var(--redbg);color:var(--red);border-color:var(--red)}
-.keep{margin:14px 0 0;font-size:12px;color:var(--mute);text-align:center}
-.opts{display:grid;gap:12px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--p2);border-radius:16px;padding:4px}
-.seg button{padding:11px 6px;font-size:13px;font-weight:700;border:0;border-radius:12px;background:transparent;color:var(--mute)}
-.seg button.on{background:var(--rg);color:#fff;box-shadow:0 6px 20px -6px rgba(255,59,48,.8)}
-.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;background:var(--p1);border:1px solid var(--edge);border-radius:18px;padding:14px 16px;font-size:14px;font-weight:700}
-.switch small{display:block;font-weight:400;color:var(--mute);font-size:12px}
-.switch input{position:absolute;opacity:0;pointer-events:none}
-.track{width:48px;height:28px;border-radius:999px;background:#33333b;position:relative;transition:background .2s;flex:none}
-.track::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
-.switch input:checked+.track{background:var(--red)}.switch input:checked+.track::after{left:23px}
-.switch input:focus-visible+.track{outline:3px solid var(--red2);outline-offset:3px}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-button{font-family:var(--mono);font-size:14px;font-weight:700;padding:15px 18px;border-radius:16px;cursor:pointer;border:1px solid var(--edge);background:var(--p2);color:var(--tx)}
-button:hover:not(:disabled){border-color:rgba(255,255,255,.3)}
+:root{--bg:#07070b;--glass:rgba(255,255,255,.035);--glass2:rgba(255,255,255,.06);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--red:#ff4d5e;--redbg:rgba(255,77,94,.13);--ok:#3ee6a8;--okbg:rgba(62,230,168,.09);--warn:#ffc857;--txt:#f5f5fa;--dim:#8d8da0;--grad:linear-gradient(135deg,#ff4d5e 0%,#ff8a4c 60%,#ffc857 100%);--mono:'JetBrains Mono','SF Mono',ui-monospace,Consolas,monospace;--sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);min-height:100vh;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 45% at 85% -5%,rgba(255,77,94,.22),transparent 70%),radial-gradient(50% 40% at -5% 30%,rgba(255,138,76,.12),transparent 70%),radial-gradient(60% 50% at 50% 110%,rgba(120,80,255,.14),transparent 70%)}
+body::after{content:'';position:fixed;inset:0;z-index:-1;opacity:.5;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(70% 55% at 50% 0%,#000,transparent);mask-image:radial-gradient(70% 55% at 50% 0%,#000,transparent);opacity:.18}
+.app{max-width:780px;margin:0 auto;padding:24px 16px 70px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:34px}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--txt)}
+.brand i{width:30px;height:30px;border-radius:10px;background:var(--grad);position:relative;box-shadow:0 6px 24px rgba(255,77,94,.45)}
+.brand i::after{content:'';position:absolute;inset:9px;border-radius:3px;background:#07070b;transform:rotate(45deg)}
+.ver{font-family:var(--mono);border:1px solid var(--line2);background:var(--glass);border-radius:999px;padding:7px 14px;font-size:11px;color:var(--dim);letter-spacing:.12em}
+h1{margin:0 0 16px;font-size:clamp(42px,11vw,68px);font-weight:800;line-height:1;letter-spacing:-.045em}
+h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0 0 34px;color:var(--dim);font-size:15px;line-height:1.7;max-width:60ch}
+.chip{display:inline-block;font-family:var(--mono);border:1px solid var(--line2);background:var(--glass2);border-radius:8px;padding:2px 10px;color:#d8d8e2;font-size:12px;word-spacing:6px}
+.panel{background:linear-gradient(180deg,var(--glass2),var(--glass));border:1px solid var(--line);border-radius:26px;padding:22px;margin-bottom:16px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 24px 60px -30px rgba(0,0,0,.8)}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.ph-l{display:flex;align-items:center;gap:14px;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.num{font-family:var(--mono);background:var(--grad);color:#14060a;border-radius:11px;min-width:38px;text-align:center;padding:7px 9px;font-size:13px;font-weight:700;box-shadow:0 6px 18px -4px rgba(255,77,94,.5)}
+.pill{font-family:var(--mono);border:1px solid var(--line);background:rgba(0,0,0,.25);border-radius:999px;padding:7px 14px;font-size:10px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;text-align:center}
+.status{display:flex;align-items:center;gap:14px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:22px;font-size:14px;font-weight:500;color:#d6d6e0}
+.status b{width:12px;height:12px;border-radius:50%;background:#55556a;flex:none;box-shadow:0 0 0 5px rgba(255,255,255,.05);transition:.3s}
+.status.ok{border-color:rgba(62,230,168,.35);color:var(--ok)}
+.status.ok b{background:var(--ok);box-shadow:0 0 0 5px rgba(62,230,168,.15),0 0 16px var(--ok)}
+.lbl{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase;margin:0 0 10px 4px}
+.card{display:block;cursor:pointer;background:rgba(0,0,0,.28);border:1.5px solid var(--line);border-radius:20px;padding:18px;margin-bottom:20px;transition:.2s}
+.card:hover{border-color:var(--line2);transform:translateY(-1px)}
+.card.drag{border-color:var(--red);background:var(--redbg);box-shadow:0 0 0 4px rgba(255,77,94,.12)}
+.card.loaded{background:var(--okbg);border-color:rgba(62,230,168,.55)}
+.card.error{border-color:var(--red);background:var(--redbg)}
+.fname{font-size:16px;font-weight:600;word-break:break-all;color:#d4d4de}
+.card.loaded .fname{color:var(--ok)}
+.fmeta{font-family:var(--mono);font-size:11px;color:var(--dim);margin:8px 0 16px;letter-spacing:.08em}
+.row{display:flex;gap:10px}
+.loadbtn{flex:1;text-align:center;border:1px solid var(--line2);background:var(--glass2);border-radius:14px;padding:15px 0;font-size:14px;font-weight:600;color:var(--txt);transition:.2s}
+.card:hover .loadbtn{background:rgba(255,255,255,.1)}
+.card.loaded .loadbtn{border-color:rgba(62,230,168,.35)}
+.xbtn{width:62px;padding:0;border:1px solid var(--line2);background:var(--glass2);color:var(--red);border-radius:14px;font-size:18px;font-family:var(--mono);cursor:pointer}
+.xbtn:hover{background:var(--redbg);border-color:var(--red)}
+.drop{border-style:dashed;border-width:2px;text-align:center;padding:34px 18px 20px;margin-bottom:0}
+.drop .fname{font-size:18px;line-height:1.5}
+.drop .fmeta{margin-bottom:16px}
+.ctrl-row{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:center}
+.ctrl,.switch{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:#c9c9d6;text-transform:uppercase;cursor:pointer}
+select{background:rgba(0,0,0,.35);color:var(--txt);border:1px solid var(--line2);border-radius:12px;padding:11px 12px;font-family:var(--mono);font-size:12px;outline:0}
+select:focus{border-color:var(--red)}
+.switch input{display:none}
+.track{width:44px;height:26px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line2);position:relative;transition:.25s}
+.track::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#9a9aae;transition:.25s}
+.switch input:checked+.track{background:var(--grad);border-color:transparent}
+.switch input:checked+.track::after{left:21px;background:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+button{font-family:var(--sans);font-size:14px;font-weight:700;padding:17px 22px;border-radius:16px;cursor:pointer;border:1px solid var(--line2);background:var(--glass2);color:var(--txt);transition:.18s}
+button:hover:not(:disabled){border-color:var(--red);background:rgba(255,255,255,.09)}
+button:active:not(:disabled){transform:scale(.98)}
 button:disabled{opacity:.35;cursor:not-allowed}
-#btnStart{flex:1 1 100%;border:0;background:var(--rg);color:#fff;font-family:var(--disp);font-size:19px;font-weight:700;padding:20px;border-radius:20px;box-shadow:0 16px 44px -12px rgba(255,59,48,.8);transition:transform .12s,box-shadow .2s}
-#btnStart:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 20px 50px -10px rgba(255,59,48,.9)}
-#btnStart:disabled{background:var(--p2);color:var(--mute);box-shadow:none}
-#btnSave{flex:1;background:var(--newbg);border-color:rgba(52,211,153,.4);color:var(--new)}
-#btnClear{flex:1}
-.stats{display:none;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:20px}.stats.show{display:grid}
-.stat{padding:14px;border-radius:18px;background:var(--p2);border:1px solid var(--edge)}
-.stat b{display:block;font-family:var(--disp);font-size:28px;font-weight:700;line-height:1.1;letter-spacing:-.02em}
-.stat span{font-size:12px;color:var(--mute)}
-.stat.g{background:var(--newbg);border-color:rgba(52,211,153,.35)}.stat.g b{color:var(--new)}
-.stat.w b{color:var(--warn)}.stat.r b{color:var(--red)}
-.prog-head{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:22px 0 9px}
-.bar{height:10px;border-radius:999px;background:var(--p2);overflow:hidden}
-.fill{height:100%;width:0;background:var(--rg);border-radius:999px;box-shadow:0 0 16px rgba(255,59,48,.8);transition:width .18s linear}
-#logBox{height:250px;overflow-y:auto;font-size:12px;line-height:1.65;background:#050507;border:1px solid var(--edge);border-radius:18px;padding:14px}
-.ln{white-space:pre-wrap;word-break:break-word}.ln .t{color:#51515c;margin-right:9px}
-.l-sys{color:var(--red2);font-weight:700}.l-info{color:#a6a6b2}.l-ok{color:var(--new)}.l-warn{color:var(--warn)}.l-err{color:#ff7b80}.l-hit{color:var(--warn)}
-.notice{display:none;font-size:12px;color:var(--warn);background:var(--warnbg);border-radius:12px;padding:10px 12px;margin-bottom:12px}.notice.show{display:block}
-.res-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
-.tabs{display:flex;flex-wrap:wrap;gap:6px}
-.tab{padding:8px 13px;border-radius:999px;font-size:12px;font-weight:700;display:inline-flex;gap:7px;align-items:center;color:var(--mute);background:var(--p1)}
-.tab.active{background:var(--rg);border-color:transparent;color:#fff}
-.tab .cnt{font-size:11px;padding:0 7px;border-radius:999px;background:rgba(255,255,255,.14)}
-#resSearch{flex:1 1 100%;background:var(--p2);border:1px solid var(--edge);border-radius:16px;padding:13px 16px;color:var(--tx);font-family:var(--mono);font-size:13px}
-#resSearch::placeholder{color:var(--mute)}
-.res-table-wrap{max-height:440px;overflow:auto;border:1px solid var(--edge);border-radius:18px;background:#050507}
-table{width:100%;border-collapse:collapse;font-size:12px}
-thead th{position:sticky;top:0;text-align:left;padding:11px 12px;font-family:var(--disp);font-size:12px;font-weight:600;color:var(--mute);background:#141418;white-space:nowrap}
-tbody td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}
-tbody tr:hover{background:rgba(255,255,255,.035)}
-td.cp{cursor:copy}td.cp:hover{background:var(--redbg)}
-.o-hex{color:var(--old);text-decoration:line-through;text-decoration-color:rgba(255,154,143,.45)}
-.n-hex{color:var(--new);font-weight:700}
-.st{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px}
-.st-0{background:var(--newbg);color:var(--new)}.st-1{background:var(--p2);color:var(--mute)}.st-2{background:var(--warnbg);color:var(--warn)}.st-3{background:var(--redbg);color:var(--red)}
-.res-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--mute)}
-.res-empty{padding:42px 16px;text-align:center;color:var(--mute);font-size:13px}
-.btn-sm{padding:10px 15px;font-size:12px;border-radius:12px}
-footer{text-align:center;margin-top:24px;font-size:12px;color:#55555f}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#btnStart{flex:1 1 100%;background:var(--grad);border:0;color:#16060a;font-size:16px;font-weight:800;padding:19px;box-shadow:0 14px 34px -10px rgba(255,77,94,.65)}
+#btnStart:hover:not(:disabled){filter:brightness(1.08);background:var(--grad);transform:translateY(-1px)}
+#btnStart:disabled{box-shadow:none;background:rgba(255,255,255,.08);color:var(--dim)}
+#btnSave{flex:1}#btnClear{flex:1}
+.prog-head{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;margin-bottom:10px}
+.bar{height:8px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.fill{height:100%;width:0;background:var(--grad);border-radius:999px;transition:width .18s linear;box-shadow:0 0 14px rgba(255,138,76,.7)}
+#logBox{height:280px;overflow-y:auto;font-family:var(--mono);font-size:12px;line-height:1.75;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:16px;padding:14px}
+.ln{white-space:pre-wrap;word-break:break-word}.ln .t{color:#55556a;margin-right:9px}
+.l-sys{color:var(--red)}.l-info{color:#a8a8b8}.l-ok{color:var(--ok)}.l-warn{color:var(--warn)}.l-err{color:#ff7b7b}.l-hit{color:#ffa07a}
+.stats{display:none;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-bottom:18px}.stats.show{display:grid}
+.stat{padding:16px 10px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid var(--line);text-align:center}
+.stat b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;margin-bottom:2px}
+.stat span{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.stat.g b{color:var(--ok)}.stat.c b{color:var(--red)}.stat.w b{color:var(--warn)}.stat.r b{color:#ff7b7b}
+.res-toolbar{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font-family:var(--mono);padding:9px 14px;border-radius:999px;font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;display:inline-flex;gap:8px;align-items:center;color:var(--dim)}
+.tab.active{background:var(--grad);border-color:transparent;color:#16060a;font-weight:700}
+.tab .cnt{font-size:10px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.12)}
+.tab.active .cnt{background:rgba(0,0,0,.18)}
+#resSearch{flex:1 1 100%;background:rgba(0,0,0,.35);border:1px solid var(--line2);border-radius:14px;padding:14px 16px;color:var(--txt);font-family:var(--mono);font-size:13px;outline:0;transition:.2s}
+#resSearch:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(255,77,94,.12)}
+.res-table-wrap{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.4)}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+thead th{position:sticky;top:0;text-align:left;padding:12px;letter-spacing:.16em;font-size:10px;text-transform:uppercase;color:var(--dim);background:#111118;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.05);color:#c4c4d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}
+tbody tr:hover{background:rgba(255,255,255,.04)}
+td.cp{cursor:pointer}td.cp:hover{color:var(--red)}
+.o-hex{color:#9a9aae}.n-hex{color:var(--ok);font-weight:700}
+.st{font-size:10px;letter-spacing:.1em;padding:3px 9px;border-radius:999px;border:1px solid}
+.st-0{color:var(--ok);border-color:rgba(62,230,168,.4);background:var(--okbg)}.st-1{color:#a8a8b8;border-color:var(--line2)}.st-2{color:var(--warn);border-color:rgba(255,200,87,.4);background:rgba(255,200,87,.08)}.st-3{color:#ff7b7b;border-color:rgba(255,123,123,.4);background:var(--redbg)}
+.res-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--dim)}
+.res-empty{padding:46px 16px;text-align:center;color:#62627a;font-family:var(--mono);font-size:11px;letter-spacing:.14em}
+.btn-sm{padding:11px 16px;font-size:11px;border-radius:12px}
+.notice{display:none;font-size:12px;color:var(--warn);background:rgba(255,200,87,.08);border:1px solid rgba(255,200,87,.35);border-radius:12px;padding:10px 12px;margin-bottom:12px}.notice.show{display:block}
+footer{text-align:center;margin-top:34px;font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:#53536a;text-transform:uppercase}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:9px}::-webkit-scrollbar-track{background:transparent}
+@media(max-width:520px){.panel{padding:18px;border-radius:22px}.pill{display:none}.ph-l{font-size:17px}}
 </style>
 </head>
 <body>
 <div class="app">
-<div class="top"><div class="brand"><i></i>NPC <span>Offset Updater</span></div><div class="ver">v17.0</div></div>
-<header class="hero">
-<div class="morph" aria-hidden="true"><span class="o" id="heroOld">0x1A4F20</span><span class="a">&rarr;</span><span class="n" id="heroNew">0x1B8C30</span></div>
-<h1>Offset Updater</h1>
-<p class="lead">Move your offsets to a new game build. Load the old and new dumps once and they stay saved on this device.</p>
-<div class="fmts"><b>.cs</b><b>.h</b><b>.cpp</b><b>.lua</b></div>
-</header>
+<div class="top"><div class="brand"><i></i>NPC / Offset Updater</div><div class="ver">v13.0</div></div>
+<h1>Offset <em>Updater</em></h1>
+<p class="lead">Full IL2CPP identity resolution &mdash; field + RVA + Offset. Smart matching, runs on a worker thread (no freeze). <span class="chip">.cs .h .cpp .lua</span></p>
 
-<section class="panel">
-<div class="ph"><span class="ico"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><div><h2>Game dumps</h2><p>Old and new build, saved on this device</p></div></div>
+<div class="panel">
+<div class="ph"><div class="ph-l"><span class="num">01</span>IL2CPP Dumps</div><div class="pill">Stays in browser</div></div>
 <div class="status" id="dumpStatus"><b></b><span id="dumpStatusTxt">Load both dumps to begin</span></div>
-<div class="pair">
-<div><div class="lbl o">Old dump</div>
-<label class="card o" id="cardOld"><input accept=".cs,.txt,.h,.hpp,.cpp,.json,.ini,.dat,.log,.lua" hidden type="file"><span class="cico"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg></span><div class="fname">Drop a file or tap Load</div><div class="fmeta">No file selected</div><div class="row"><span class="loadbtn">Load</span><button type="button" class="xbtn" id="xOld" aria-label="Remove old dump">&#10005;</button></div></label></div>
-<div><div class="lbl n">New dump</div>
-<label class="card n" id="cardNew"><input accept=".cs,.txt,.h,.hpp,.cpp,.json,.ini,.dat,.log,.lua" hidden type="file"><span class="cico"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg></span><div class="fname">Drop a file or tap Load</div><div class="fmeta">No file selected</div><div class="row"><span class="loadbtn">Load</span><button type="button" class="xbtn" id="xNew" aria-label="Remove new dump">&#10005;</button></div></label></div>
+<div class="lbl">Old dump</div>
+<label class="card" id="cardOld"><input accept=".cs,.txt,.h,.hpp,.cpp,.json,.ini,.dat,.log,.lua" hidden type="file"><div class="fname">Drop file or tap Load</div><div class="fmeta">NO FILE SELECTED</div><div class="row"><span class="loadbtn">&#8593; Load</span><button type="button" class="xbtn" id="xOld">&#10005;</button></div></label>
+<div class="lbl">New dump</div>
+<label class="card" id="cardNew"><input accept=".cs,.txt,.h,.hpp,.cpp,.json,.ini,.dat,.log,.lua" hidden type="file"><div class="fname">Drop file or tap Load</div><div class="fmeta">NO FILE SELECTED</div><div class="row"><span class="loadbtn">&#8593; Load</span><button type="button" class="xbtn" id="xNew">&#10005;</button></div></label>
 </div>
-<p class="keep">Dumps stay in your browser storage. Tap &#10005; to delete a saved dump.</p>
-</section>
 
-<section class="panel">
-<div class="ph"><span class="ico"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13l-2 2 2 2M15 13l2 2-2 2"/></svg></span><div><h2>File to update</h2><p>.cs .h .cpp .lua and more</p></div></div>
-<label class="card t" id="cardTarget"><input accept=".cs,.txt,.h,.hpp,.cpp,.json,.ini,.dat,.log,.lua" hidden type="file"><span class="cico"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg></span><div class="fname">Drop your source file here</div><div class="fmeta">No file selected</div><div class="row"><span class="loadbtn">Load</span><button type="button" class="xbtn" id="xTarget" aria-label="Remove source file">&#10005;</button></div></label>
-</section>
-
-<section class="panel">
-<div class="ph"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><div><h2>Engine</h2><p>How offsets are matched</p></div></div>
-<div class="opts">
-<div class="seg" id="seg"><button type="button" class="on" data-v="rva">RVA</button><button type="button" data-v="off">Offset</button><button type="button" data-v="both">Both</button></div>
-<select id="matchMode" hidden><option value="rva">RVA (recommended)</option><option value="off">Offset</option><option value="both">RVA + Offset</option></select>
-<label class="switch"><span>Brute-force<small>Also match methods that moved to another class</small></span><input id="optBrute" type="checkbox"><span class="track"></span></label>
-<label class="switch"><span>Field offsets<small>Update values written as // 0x1C</small></span><input id="optFields" type="checkbox"><span class="track"></span></label>
+<div class="panel">
+<div class="ph"><div class="ph-l"><span class="num">02</span>Source file</div><div class="pill">.cs .h .cpp .lua + more</div></div>
+<label class="card drop" id="cardTarget"><input accept=".cs,.txt,.h,.hpp,.cpp,.json,.ini,.dat,.log,.lua" hidden type="file"><div class="fname">Upload source file to update</div><div class="fmeta">NO FILE SELECTED</div><div class="row"><span class="loadbtn">&#8593; Load</span><button type="button" class="xbtn" id="xTarget">&#10005;</button></div></label>
 </div>
+
+<div class="panel">
+<div class="ph"><div class="ph-l"><span class="num">03</span>Engine options</div></div>
+<div class="ctrl-row">
+<div class="ctrl"><span>Match</span><select id="matchMode"><option value="rva">RVA (recommended)</option><option value="off">Offset</option><option value="both">RVA + Offset</option></select></div>
+<label class="switch"><input id="optBrute" type="checkbox"><span class="track"></span><span>Brute-force</span></label>
+<label class="switch"><input id="optFields" type="checkbox"><span class="track"></span><span>Field offsets</span></label>
+</div></div>
+
+<div class="panel">
+<div class="ph"><div class="ph-l"><span class="num">04</span>Run</div></div>
 <div class="actions">
-<button disabled id="btnStart">Start update</button>
-<button disabled id="btnSave">Save file</button>
-<button id="btnClear">Clear logs</button>
+<button disabled id="btnStart">&#9654; Start Update</button>
+<button disabled id="btnSave">Save File</button>
+<button id="btnClear">Clear Logs</button>
 </div>
-<div class="stats" id="stats">
-<div class="stat"><b id="stTokens">0</b><span>Tokens</span></div>
+<div class="stats" id="stats" style="margin-top:18px;margin-bottom:0">
+<div class="stat c"><b id="stTokens">0</b><span>Tokens</span></div>
 <div class="stat g"><b id="stUpdated">0</b><span>Updated</span></div>
 <div class="stat"><b id="stSame">0</b><span>Unchanged</span></div>
 <div class="stat w"><b id="stAmbig">0</b><span>Ambiguous</span></div>
-<div class="stat r"><b id="stMiss">0</b><span>Not found</span></div>
+<div class="stat r"><b id="stMiss">0</b><span>Not Found</span></div>
 </div>
-<div class="prog-head"><span id="phaseLabel">Idle</span><span id="pctLabel">0%</span></div><div class="bar"><div class="fill" id="barFill"></div></div>
-</section>
+<div style="margin-top:22px"><div class="prog-head"><span id="phaseLabel">Idle</span><span id="pctLabel">0%</span></div><div class="bar"><div class="fill" id="barFill"></div></div></div>
+</div>
 
-<section class="panel">
-<div class="ph"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 17l6-6-6-6M12 19h8"/></svg></span><div><h2>Console</h2><p>Live log</p></div></div>
+<div class="panel">
+<div class="ph"><div class="ph-l"><span class="num">05</span>Console</div></div>
 <div id="logBox"></div>
-</section>
+</div>
 
-<section class="panel">
-<div class="ph"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><div><h2>Results</h2><p>Tap a value to copy it</p></div></div>
+<div class="panel">
+<div class="ph"><div class="ph-l"><span class="num">06</span>Results</div></div>
 <div class="notice" id="resNotice"></div>
 <div class="res-toolbar">
 <div class="tabs" id="resTabs">
@@ -184,23 +166,19 @@ footer{text-align:center;margin-top:24px;font-size:12px;color:#55555f}
 <button class="tab" data-f="0">Updated <span class="cnt" id="cntUpd">0</span></button>
 <button class="tab" data-f="1">Unchanged <span class="cnt" id="cntSame">0</span></button>
 <button class="tab" data-f="2">Ambiguous <span class="cnt" id="cntAmb">0</span></button>
-<button class="tab" data-f="3">Not found <span class="cnt" id="cntMiss">0</span></button>
+<button class="tab" data-f="3">Not Found <span class="cnt" id="cntMiss">0</span></button>
 </div>
-<input id="resSearch" placeholder="Search by offset, class or member" spellcheck="false" type="search">
+<input id="resSearch" placeholder="Search offset / class / member..." spellcheck="false" type="search">
 </div>
 <div class="res-table-wrap">
-<table><thead><tr><th>Old</th><th>New</th><th>Status</th><th>Class</th><th>Member</th><th>Context</th></tr></thead><tbody id="resBody"></tbody></table>
-<div class="res-empty" id="resEmpty">No results yet</div>
+<table><thead><tr><th>Old Offset</th><th>New Offset</th><th>Status</th><th>Class</th><th>Member</th><th>Context</th></tr></thead><tbody id="resBody"></tbody></table>
+<div class="res-empty" id="resEmpty">NO RESULTS YET</div>
 </div>
-<div class="res-foot"><span id="resInfo">-</span><span style="display:flex;gap:8px"><button class="btn-sm" disabled id="btnMore">Show more</button><button class="btn-sm" disabled id="btnExport">Export CSV</button></span></div>
-</section>
+<div class="res-foot"><span id="resInfo">-</span><span style="display:flex;gap:8px"><button class="btn-sm" disabled id="btnMore">Show more</button><button class="btn-sm" disabled id="btnExport">Export Report</button></span></div>
+</div>
 <footer>NPC Offset Updater &middot; 2026</footer>
 </div>
-<script>
-(function(){var sel=document.getElementById('matchMode'),seg=document.getElementById('seg');
-seg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
-seg.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});sel.value=b.dataset.v;});})();
-</script>
+
 <script id="workerSrc" type="text/js-worker">
 'use strict';
 const SEP='\u0001';
@@ -414,16 +392,9 @@ const logBox=$('logBox'),barFill=$('barFill'),pctLabel=$('pctLabel'),phaseLabel=
 const btnStart=$('btnStart'),btnSave=$('btnSave'),statsEl=$('stats');
 const resBody=$('resBody'),resEmpty=$('resEmpty'),resInfo=$('resInfo'),resSearch=$('resSearch'),resTabs=$('resTabs'),resNotice=$('resNotice'),btnMore=$('btnMore'),btnExport=$('btnExport');
 const STATUS_LABEL={'0':'UPDATED','1':'UNCHANGED','2':'AMBIGUOUS','3':'NOT FOUND'};
-const EMPTY_NAME={old:'Drop a file or tap Load',new:'Drop a file or tap Load',target:'Drop your source file here'};
 let worker=null,resultText=null,resultName='NPC_UPDATED.txt';
 let allRows=[],filtered=[],resFilter='all',resLimit=300,resTruncated=false;
 
-const DBN='npc-offset-updater',STORE='files';
-function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
-function dbTx(mode,fn){return idb().then(d=>new Promise((res,rej)=>{const t=d.transaction(STORE,mode),rq=fn(t.objectStore(STORE));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);}));}
-async function dbPut(k,f){try{await dbTx('readwrite',s=>s.put({blob:f,name:f.name,type:f.type},k));return true;}catch(e){return false;}}
-async function dbGet(k){try{return await dbTx('readonly',s=>s.get(k));}catch(e){return null;}}
-async function dbDel(k){try{await dbTx('readwrite',s=>s.delete(k));}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmtBytes(n){if(n<1024)return n+' B';if(n<1048576)return(n/1024).toFixed(1)+' KB';return(n/1048576).toFixed(2)+' MB';}
 function addLog(level,text){
@@ -440,7 +411,7 @@ function bootWorker(){
   w.onmessage=onMsg;w.onerror=e=>addLog('err','Worker error: '+(e.message||'unknown'));
   return w;
 }
-function resetBtn(){btnStart.dataset.busy='0';btnStart.textContent='Start update';}
+function resetBtn(){btnStart.dataset.busy='0';btnStart.textContent='▶ Start Update';}
 function onMsg(e){
   const m=e.data;
   if(m.type==='log')addLog(m.level,m.text);
@@ -451,36 +422,29 @@ function onMsg(e){
     resultText=m.text;barFill.style.width='100%';pctLabel.textContent='100%';phaseLabel.textContent='Complete';
     btnSave.disabled=false;btnStart.disabled=false;resetBtn();
     renderStats(m.stats);buildResults(m.rows||[],!!m.truncated);
-    addLog('ok','Output ready · tap "Save file" to download.');
+    addLog('ok','Output ready · click "Save File Txt" to download.');
   }else if(m.type==='error'){
     addLog('err','FATAL: '+m.message);phaseLabel.textContent='Error';btnStart.disabled=false;resetBtn();
   }
 }
-function setFile(key,file,restored){
+function setFile(key,file){
   const card=cards[key],nameEl=card.querySelector('.fname'),metaEl=card.querySelector('.fmeta');
   if(file.size>MAX_SIZE){
     card.classList.remove('loaded');card.classList.add('error');nameEl.textContent=file.name;
-    metaEl.textContent='Rejected · '+fmtBytes(file.size)+' is over 100 MB';picked[key]=null;
+    metaEl.textContent='REJECTED · '+fmtBytes(file.size)+' > 100 MB';picked[key]=null;
     addLog('err','File too large: '+file.name);refreshStart();return;
   }
   card.classList.remove('error');card.classList.add('loaded');
-  nameEl.textContent=file.name;metaEl.textContent=fmtBytes(file.size)+' · ready';picked[key]=file;
+  nameEl.textContent=file.name;metaEl.textContent=fmtBytes(file.size)+' · READY';picked[key]=file;
   if(key==='target')resultName='NPC_'+file.name.replace(/\.[^.]+$/,'')+'_UPDATED.txt';
-  addLog('ok',(restored?'Restored':'Loaded')+' ['+key.toUpperCase()+'] '+file.name+' · '+fmtBytes(file.size));
-  if(key!=='target'){
-    if(restored){card.classList.add('saved');metaEl.textContent=fmtBytes(file.size)+' · saved on this device';}
-    else dbPut(key,file).then(ok=>{
-      if(ok&&picked[key]===file){card.classList.add('saved');metaEl.textContent=fmtBytes(file.size)+' · saved on this device';addLog('ok','Saved ['+key.toUpperCase()+'] for next time');}
-      else if(!ok)addLog('warn','Could not save ['+key.toUpperCase()+'] in this browser. You will need to load it again next time.');
-    });
-  }
+  addLog('ok','Loaded ['+key.toUpperCase()+'] '+file.name+' · '+fmtBytes(file.size));
   refreshStart();
 }
 function refreshStart(){
   btnStart.disabled=!(picked.old&&picked.new&&picked.target)||btnStart.dataset.busy==='1';
   const ds=$('dumpStatus'),both=picked.old&&picked.new;
   ds.classList.toggle('ok',!!both);
-  $('dumpStatusTxt').textContent=both?'Both dumps loaded \u2014 ready':(picked.old||picked.new?'Load the other dump to continue':'Load both dumps to begin');
+  $('dumpStatusTxt').textContent=both?'Both dumps loaded \u2014 ready!':(picked.old||picked.new?'Load the other dump to continue':'Load both dumps to begin');
 }
 ['old','new','target'].forEach(function(key){
   const card=cards[key],input=card.querySelector('input[type=file]');
@@ -496,7 +460,7 @@ function renderStats(s){
 }
 function resetResults(){
   allRows=[];filtered=[];resFilter='all';resLimit=300;resTruncated=false;
-  resBody.innerHTML='';resEmpty.style.display='';resEmpty.textContent='No results yet. Run an update to fill this table.';
+  resBody.innerHTML='';resEmpty.style.display='';resEmpty.textContent='NO RESULTS YET · RUN AN UPDATE TO POPULATE';
   resInfo.textContent='-';resNotice.classList.remove('show');btnMore.disabled=true;btnExport.disabled=true;
   ['cntAll','cntUpd','cntSame','cntAmb','cntMiss'].forEach(id=>$(id).textContent='0');
   resTabs.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.f==='all'));
@@ -528,7 +492,7 @@ function td(text,cls,copy){
 function renderTable(){
   if(allRows.length===0){resBody.innerHTML='';resEmpty.style.display='';resInfo.textContent='-';btnMore.disabled=true;btnExport.disabled=true;return;}
   if(filtered.length===0){
-    resBody.innerHTML='';resEmpty.style.display='';resEmpty.textContent='No rows match this filter or search.';
+    resBody.innerHTML='';resEmpty.style.display='';resEmpty.textContent='NO ROWS MATCH THE CURRENT FILTER / SEARCH';
     resInfo.textContent='0 of '+allRows.length.toLocaleString()+' captured rows';btnMore.disabled=true;btnExport.disabled=true;return;
   }
   resEmpty.style.display='none';
@@ -594,30 +558,18 @@ btnSave.addEventListener('click',function(){
   download(new Blob([resultText],{type:'text/plain;charset=utf-8'}),resultName);
   addLog('ok','Saved as '+resultName);
 });
-[['old','xOld'],['new','xNew'],['target','xTarget']].forEach(function(a){
+[['old','xOld','Drop file or tap Load'],['new','xNew','Drop file or tap Load'],['target','xTarget','Upload source file to update']].forEach(function(a){
   $(a[1]).addEventListener('click',function(e){
     e.preventDefault();e.stopPropagation();
-    const c=cards[a[0]];c.classList.remove('loaded','error','saved');
-    c.querySelector('.fname').textContent=EMPTY_NAME[a[0]];c.querySelector('.fmeta').textContent='No file selected';
-    c.querySelector('input').value='';picked[a[0]]=null;if(a[0]!=='target')dbDel(a[0]);refreshStart();
+    const c=cards[a[0]];c.classList.remove('loaded','error');
+    c.querySelector('.fname').textContent=a[2];c.querySelector('.fmeta').textContent='NO FILE SELECTED';
+    c.querySelector('input').value='';picked[a[0]]=null;refreshStart();
   });
 });
 $('btnClear').addEventListener('click',()=>{logBox.innerHTML='';addLog('sys','Logs cleared.');});
-addLog('sys','> NPC OFFSET UPDATER v17.0');
+addLog('sys','> NPC OFFSET UPDATER v1.1');
 addLog('info','Import limit: 100 MB per file · processing runs on a worker thread');
 addLog('info','Select OLD dump.cs, NEW dump.cs and the file to update.');
-['old','new'].forEach(async function(k){
-  const r=await dbGet(k);
-  if(r&&r.blob&&!picked[k])setFile(k,new File([r.blob],r.name||(k+'_dump.cs'),{type:r.type||''}),true);
-});
-(function(){
-  const o=$('heroOld'),n=$('heroNew');if(!o||!n)return;
-  const pairs=[['0x1A4F20','0x1B8C30'],['0x2E91D8','0x2FA340'],['0x0C7B64','0x0D1E9C'],['0x4D02A8','0x4E5710']];
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const H='0123456789ABCDEF';let i=0;
-  function scramble(el,to,ms){const t0=performance.now();(function f(now){const p=Math.min(1,(now-t0)/ms);let s='0x';for(let k=2;k<to.length;k++)s+=(p>(k-1)/to.length)?to[k]:H[Math.random()*16|0];el.textContent=s;if(p<1)requestAnimationFrame(f);})(t0);}
-  setInterval(function(){i=(i+1)%pairs.length;scramble(o,pairs[i][0],600);setTimeout(function(){scramble(n,pairs[i][1],800);},250);},3600);
-})();
 resetResults();
 window.addEventListener('beforeunload',()=>{if(worker)worker.terminate();});
 })();
