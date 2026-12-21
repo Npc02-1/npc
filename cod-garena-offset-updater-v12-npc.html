@@ -106,7 +106,7 @@ footer{text-align:center;margin-top:34px;font-family:var(--mono);font-size:10px;
 ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:9px}::-webkit-scrollbar-track{background:transparent}
 @media(max-width:520px){.panel{padding:18px;border-radius:22px}.pill{display:none}.ph-l{font-size:17px}}
 
-/* ===== Liquid Glass (red) override — no blur, light on phones ===== */
+/* ===== Liquid Glass (red) override ===== */
 :root{--bg:#14060a;--line:rgba(255,255,255,.16);--line2:rgba(255,255,255,.28);--red:#ff5a6e;--redbg:rgba(255,90,110,.16);
   --gloss:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 48%);
   --shine:inset 0 1px 0 rgba(255,255,255,.36),inset 0 -1px 0 rgba(255,90,110,.22)}
@@ -422,6 +422,44 @@ const STATUS_LABEL={'0':'UPDATED','1':'UNCHANGED','2':'AMBIGUOUS','3':'NOT FOUND
 let worker=null,resultText=null,resultName='NPC_UPDATED.txt';
 let allRows=[],filtered=[],resFilter='all',resLimit=300,resTruncated=false;
 
+/* ===== IndexedDB: auto-save ng old at new dump ===== */
+const DB_NAME='npc_offset_updater',DB_STORE='dumps';
+function openDB(){
+  return new Promise((res,rej)=>{
+    const r=indexedDB.open(DB_NAME,1);
+    r.onupgradeneeded=()=>r.result.createObjectStore(DB_STORE);
+    r.onsuccess=()=>res(r.result);
+    r.onerror=()=>rej(r.error);
+  });
+}
+async function dbPut(key,val){
+  const db=await openDB();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction(DB_STORE,'readwrite');
+    tx.objectStore(DB_STORE).put(val,key);
+    tx.oncomplete=()=>{db.close();res();};
+    tx.onerror=()=>rej(tx.error);
+  });
+}
+async function dbGet(key){
+  const db=await openDB();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction(DB_STORE,'readonly');
+    const q=tx.objectStore(DB_STORE).get(key);
+    q.onsuccess=()=>{db.close();res(q.result);};
+    q.onerror=()=>rej(q.error);
+  });
+}
+async function dbDel(key){
+  const db=await openDB();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction(DB_STORE,'readwrite');
+    tx.objectStore(DB_STORE).delete(key);
+    tx.oncomplete=()=>{db.close();res();};
+    tx.onerror=()=>rej(tx.error);
+  });
+}
+
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmtBytes(n){if(n<1024)return n+' B';if(n<1048576)return(n/1024).toFixed(1)+' KB';return(n/1048576).toFixed(2)+' MB';}
 function addLog(level,text){
@@ -449,12 +487,12 @@ function onMsg(e){
     resultText=m.text;barFill.style.width='100%';pctLabel.textContent='100%';phaseLabel.textContent='Complete';
     btnSave.disabled=false;btnStart.disabled=false;resetBtn();
     renderStats(m.stats);buildResults(m.rows||[],!!m.truncated);
-    addLog('ok','Output ready · click "Save File Txt" to download.');
+    addLog('ok','Output ready · click "Save File" to download.');
   }else if(m.type==='error'){
     addLog('err','FATAL: '+m.message);phaseLabel.textContent='Error';btnStart.disabled=false;resetBtn();
   }
 }
-function setFile(key,file){
+function setFile(key,file,save=true){
   const card=cards[key],nameEl=card.querySelector('.fname'),metaEl=card.querySelector('.fmeta');
   if(file.size>MAX_SIZE){
     card.classList.remove('loaded');card.classList.add('error');nameEl.textContent=file.name;
@@ -465,6 +503,11 @@ function setFile(key,file){
   nameEl.textContent=file.name;metaEl.textContent=fmtBytes(file.size)+' · READY';picked[key]=file;
   if(key==='target')resultName='NPC_'+file.name.replace(/\.[^.]+$/,'')+'_UPDATED.txt';
   addLog('ok','Loaded ['+key.toUpperCase()+'] '+file.name+' · '+fmtBytes(file.size));
+  if(save&&(key==='old'||key==='new')){
+    dbPut(key,{name:file.name,type:file.type,blob:file})
+      .then(()=>addLog('ok','Auto-saved ['+key.toUpperCase()+'] dump'))
+      .catch(err=>addLog('warn','Auto-save failed: '+err.message));
+  }
   refreshStart();
 }
 function refreshStart(){
@@ -591,13 +634,26 @@ btnSave.addEventListener('click',function(){
     const c=cards[a[0]];c.classList.remove('loaded','error');
     c.querySelector('.fname').textContent=a[2];c.querySelector('.fmeta').textContent='NO FILE SELECTED';
     c.querySelector('input').value='';picked[a[0]]=null;refreshStart();
+    if(a[0]==='old'||a[0]==='new')dbDel(a[0]).catch(()=>{});
   });
 });
 $('btnClear').addEventListener('click',()=>{logBox.innerHTML='';addLog('sys','Logs cleared.');});
+
+async function restoreDumps(){
+  for(const key of ['old','new']){
+    try{
+      const rec=await dbGet(key);
+      if(rec&&rec.blob)setFile(key,new File([rec.blob],rec.name,{type:rec.type}),false);
+    }catch(err){addLog('warn','Restore '+key+' failed: '+err.message);}
+  }
+  if(picked.old||picked.new)addLog('ok','Restored saved dumps from storage.');
+}
+
 addLog('sys','> NPC OFFSET UPDATER v1.1');
 addLog('info','Import limit: 100 MB per file · processing runs on a worker thread');
 addLog('info','Select OLD dump.cs, NEW dump.cs and the file to update.');
 resetResults();
+restoreDumps();
 window.addEventListener('beforeunload',()=>{if(worker)worker.terminate();});
 })();
 </script>
